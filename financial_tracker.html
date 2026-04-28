@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+<title>Riyal — Personal Finance Tracker</title>
+<meta name="theme-color" content="#0a0a0f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Riyal" />
+<meta name="application-name" content="Riyal" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2300d4aa'/><text x='50' y='68' font-family='system-ui,sans-serif' font-size='62' font-weight='800' text-anchor='middle' fill='%230a0a0f'>R</text></svg>" />
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%2300d4aa'/><text x='90' y='122' font-family='system-ui,sans-serif' font-size='112' font-weight='800' text-anchor='middle' fill='%230a0a0f'>R</text></svg>" />
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Riyal%22%2C%22short_name%22%3A%22Riyal%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0a0f%22%2C%22theme_color%22%3A%22%230a0a0f%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27110%27%20fill%3D%27%252300d4aa%27%2F%3E%3Ctext%20x%3D%27256%27%20y%3D%27340%27%20font-family%3D%27system-ui%2Csans-serif%27%20font-size%3D%27300%27%20font-weight%3D%27800%27%20text-anchor%3D%27middle%27%20fill%3D%27%25230a0a0f%27%3ER%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0a0a0f;
+  --bg-2:#101019;
+  --card:#15151f;
+  --card-2:#1c1c2a;
+  --border:#23233a;
+  --text:#f1f1f5;
+  --text-2:#9a9aae;
+  --text-3:#5e5e75;
+  --accent:#00d4aa;
+  --accent-2:#7c5cff;
+  --warn:#ffb547;
+  --danger:#ff4d6d;
+  --green:#00d4aa;
+  --shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+body{min-height:100vh;display:flex}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;background:var(--card-2);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:10px;outline:none;font-size:14px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#2a2a3e;border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* Sidebar */
+.sidebar{
+  width:240px;background:var(--bg-2);border-right:1px solid var(--border);
+  padding:24px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 24px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.brand-logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#0a0a0f;font-size:18px}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-0.01em}
+.brand-sub{font-size:11px;color:var(--text-3);font-weight:500;letter-spacing:0.05em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:var(--text-2);font-size:14px;font-weight:500;margin-bottom:2px;transition:all .18s ease;width:100%;text-align:left}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{background:linear-gradient(90deg,rgba(0,212,170,0.15),rgba(124,92,255,0.05));color:var(--accent);box-shadow:inset 2px 0 0 var(--accent)}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.sidebar-footer{margin-top:auto;padding:12px 8px;font-size:11px;color:var(--text-3);text-align:center;border-top:1px solid var(--border)}
+
+/* Mobile bottom nav */
+.bottom-nav{display:none}
+
+/* Main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg)}
+.topbar{position:sticky;top:0;z-index:10;background:rgba(10,10,15,0.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.page-title{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin:0}
+.range-toggle{display:flex;background:var(--card);border-radius:10px;padding:4px;border:1px solid var(--border);flex-wrap:wrap}
+.range-toggle button{padding:7px 14px;border-radius:7px;font-size:13px;font-weight:500;color:var(--text-2);transition:all .15s}
+.range-toggle button.active{background:var(--card-2);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.range-toggle button:hover:not(.active){color:var(--text)}
+
+.content{padding:24px 28px 100px;max-width:1400px;width:100%;margin:0 auto}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+.card h3{margin:0 0 16px;font-size:14px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:0.04em}
+.grid{display:grid;gap:16px}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+
+/* Stat card */
+.stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px;position:relative;overflow:hidden}
+.stat-label{font-size:12px;color:var(--text-2);font-weight:500;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:6px}
+.stat-value{font-size:26px;font-weight:700;letter-spacing:-0.02em}
+.stat-sub{font-size:12px;color:var(--text-3);margin-top:6px}
+.stat .delta{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;margin-top:8px}
+.delta.up{background:rgba(0,212,170,0.12);color:var(--accent)}
+.delta.down{background:rgba(255,77,109,0.12);color:var(--danger)}
+.delta.neutral{background:rgba(154,154,174,0.12);color:var(--text-2)}
+.stat-accent{position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;filter:blur(40px);opacity:0.3}
+
+/* Buttons */
+.btn{padding:10px 18px;border-radius:10px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:all .15s}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#00b894);color:#0a0a0f}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,212,170,0.3)}
+.btn-ghost{background:var(--card-2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:#252538;border-color:#34344e}
+.btn-danger{background:rgba(255,77,109,0.12);color:var(--danger);border:1px solid rgba(255,77,109,0.25)}
+.btn-danger:hover{background:rgba(255,77,109,0.2)}
+
+/* Floating + */
+.fab{position:fixed;right:28px;bottom:28px;width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0a0a0f;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,212,170,0.4);z-index:50;transition:transform .15s}
+.fab:hover{transform:scale(1.06)}
+.fab:active{transform:scale(0.95)}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:5vh 20px;overflow-y:auto}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:18px;width:100%;max-width:480px;padding:24px;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 4px;font-size:20px;font-weight:700}
+.modal-sub{color:var(--text-2);font-size:13px;margin-bottom:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--text-2);margin-bottom:6px;font-weight:500;letter-spacing:0.03em;text-transform:uppercase}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.suggest{position:relative}
+.suggest-list{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--card-2);border:1px solid var(--border);border-radius:10px;max-height:180px;overflow-y:auto;z-index:5;display:none}
+.suggest-list.open{display:block}
+.suggest-list div{padding:10px 14px;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.suggest-list div:hover{background:#252538}
+.suggest-list .cat-pill{font-size:11px;color:var(--text-3);background:var(--card);padding:2px 8px;border-radius:6px}
+
+/* Transaction row */
+.tx-row{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--border)}
+.tx-row:last-child{border-bottom:none}
+.tx-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:var(--card-2)}
+.tx-info{flex:1;min-width:0}
+.tx-merchant{font-weight:500;font-size:14px;text-transform:capitalize;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.tx-meta{font-size:12px;color:var(--text-3);margin-top:2px}
+.tx-amount{font-weight:600;font-size:14px;flex-shrink:0}
+.tx-amount.transfer{color:var(--text-3);font-style:italic}
+.tx-actions{display:flex;gap:6px;flex-shrink:0}
+.tx-actions button{padding:6px 8px;font-size:12px;color:var(--text-3);border-radius:6px}
+.tx-actions button:hover{background:var(--card-2);color:var(--text)}
+
+/* Progress bar */
+.progress{background:var(--card-2);border-radius:10px;height:10px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:10px;transition:width .4s ease}
+.progress-fill.warn{background:linear-gradient(90deg,var(--warn),#ff8a47)}
+.progress-fill.danger{background:linear-gradient(90deg,var(--danger),#ff8a47)}
+
+/* Donut wrapper */
+.chart-wrap{position:relative;height:280px}
+.chart-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.chart-center .v{font-size:22px;font-weight:700}
+.chart-center .l{font-size:11px;color:var(--text-2);text-transform:uppercase;letter-spacing:0.05em}
+
+/* Pills / chips */
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:500;background:var(--card-2);color:var(--text-2);border:1px solid var(--border)}
+.chip.accent{background:rgba(0,212,170,0.1);color:var(--accent);border-color:rgba(0,212,170,0.25)}
+.chip.warn{background:rgba(255,181,71,0.1);color:var(--warn);border-color:rgba(255,181,71,0.25)}
+.chip.danger{background:rgba(255,77,109,0.1);color:var(--danger);border-color:rgba(255,77,109,0.25)}
+
+/* Empty state */
+.empty{text-align:center;padding:40px 20px;color:var(--text-3)}
+.empty .icon{font-size:48px;margin-bottom:12px;opacity:0.4}
+.empty .title{font-size:16px;color:var(--text-2);margin-bottom:6px;font-weight:500}
+
+/* Filters */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.filters input,.filters select{max-width:240px;flex:1;min-width:160px}
+
+/* Category mgmt list */
+.cat-row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;background:var(--card-2);margin-bottom:8px}
+.cat-row .cicon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.cat-row input{padding:6px 10px;font-size:13px}
+.cat-row .keys{flex:1;color:var(--text-3);font-size:12px;font-style:italic}
+
+/* Hero gradient */
+.hero-card{background:linear-gradient(135deg,rgba(0,212,170,0.08),rgba(124,92,255,0.04));border:1px solid rgba(0,212,170,0.15)}
+
+/* Mobile */
+@media (max-width:900px){
+  body{flex-direction:column}
+  .sidebar{display:none}
+  .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--bg-2);border-top:1px solid var(--border);padding:8px;justify-content:space-around;z-index:40}
+  .bottom-nav .nav-item{flex-direction:column;gap:2px;font-size:10px;padding:6px 4px;border-radius:8px;flex:1}
+  .bottom-nav .nav-item .nav-icon{font-size:18px}
+  .bottom-nav .nav-item.active{box-shadow:none;background:rgba(0,212,170,0.1)}
+  .topbar{padding:14px 16px;flex-wrap:wrap}
+  .page-title{font-size:18px;width:100%}
+  .range-toggle{width:100%;overflow-x:auto;justify-content:flex-start;flex-wrap:nowrap}
+  .range-toggle button{flex-shrink:0;padding:6px 12px;font-size:12px}
+  .content{padding:16px 16px 100px}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+  .fab{right:16px;bottom:80px;width:54px;height:54px;font-size:24px}
+  .modal{max-width:100%}
+}
+@media (max-width:480px){
+  .grid-4{grid-template-columns:1fr 1fr}
+  .stat-value{font-size:22px}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">R</div>
+    <div>
+      <div class="brand-name">Riyal</div>
+      <div class="brand-sub">Personal Finance</div>
+    </div>
+  </div>
+  <button class="nav-item active" data-view="dashboard"><span class="nav-icon">▦</span> Dashboard</button>
+  <button class="nav-item" data-view="transactions"><span class="nav-icon">≡</span> Transactions</button>
+  <button class="nav-item" data-view="savings"><span class="nav-icon">◉</span> Savings & Goals</button>
+  <button class="nav-item" data-view="annual"><span class="nav-icon">◷</span> Annual Overview</button>
+  <button class="nav-item" data-view="insights"><span class="nav-icon">◭</span> Insights</button>
+  <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
+  <div class="sidebar-footer">Built for Kubra · QAR</div>
+</aside>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-view="dashboard"><span class="nav-icon">▦</span>Home</button>
+  <button class="nav-item" data-view="transactions"><span class="nav-icon">≡</span>Tx</button>
+  <button class="nav-item" data-view="savings"><span class="nav-icon">◉</span>Savings</button>
+  <button class="nav-item" data-view="annual"><span class="nav-icon">◷</span>Annual</button>
+  <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>More</button>
+</nav>
+
+<main class="main">
+  <div class="topbar">
+    <h1 class="page-title" id="pageTitle">Dashboard</h1>
+    <div class="range-toggle" id="rangeToggle">
+      <button data-range="thisMonth" class="active">This Month</button>
+      <button data-range="lastMonth">Last Month</button>
+      <button data-range="thisYear">This Year</button>
+      <button data-range="lastYear">Last Year</button>
+      <button data-range="all">All Time</button>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+</main>
+
+<button class="fab" id="fab" title="Add transaction">+</button>
+
+<!-- Quick add modal -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <h2 id="modalTitle">Add transaction</h2>
+    <div class="modal-sub">Log spending fast — Tab to move between fields</div>
+    <div class="field">
+      <label>Amount (QAR)</label>
+      <input type="number" id="txAmount" step="0.01" placeholder="0.00" autocomplete="off" />
+    </div>
+    <div class="field suggest">
+      <label>Merchant / description</label>
+      <input type="text" id="txMerchant" placeholder="e.g. talabat, almeera, petrol" autocomplete="off" />
+      <div class="suggest-list" id="suggestList"></div>
+    </div>
+    <div class="field">
+      <label>Category</label>
+      <select id="txCategory"></select>
+    </div>
+    <div class="grid grid-2">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="txDate" />
+      </div>
+      <div class="field">
+        <label>Payment</label>
+        <select id="txPayment">
+          <option value="card">Card</option>
+          <option value="cash">Cash</option>
+          <option value="transfer">Bank Transfer</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Notes (optional)</label>
+      <input type="text" id="txNotes" placeholder="" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelAdd">Cancel</button>
+      <button class="btn btn-ghost" id="saveAddAnother">Save & add another</button>
+      <button class="btn btn-primary" id="saveAdd">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Trip modal -->
+<div class="modal-backdrop" id="tripModal">
+  <div class="modal">
+    <h2 id="tripModalTitle">Plan a trip</h2>
+    <div class="modal-sub">Set a target and the app will calculate how much to save per month</div>
+    <div class="field"><label>Trip name</label><input type="text" id="tripName" placeholder="e.g. Summer Turkey trip" /></div>
+    <div class="field"><label>Destination</label><input type="text" id="tripDest" placeholder="e.g. Istanbul" /></div>
+    <div class="field"><label>Target date</label><input type="date" id="tripDate" /></div>
+    <div class="field"><label>Estimated total cost (QAR)</label><input type="number" id="tripCost" placeholder="e.g. 6000" /></div>
+    <div class="field"><label>Already saved (QAR)</label><input type="number" id="tripSaved" value="0" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelTrip">Cancel</button>
+      <button class="btn btn-primary" id="saveTrip">Save trip</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====================== STATE & STORAGE ====================== */
+const STORE_KEY = 'riyal_v1';
+const DEFAULT_CATS = [
+  {id:'food_delivery',name:'Food Delivery',icon:'🛵',color:'#ff6b6b',keywords:['talabat','snoonu','keeta']},
+  {id:'dining',name:'Dining Out',icon:'🍽️',color:'#ffa94d',keywords:['restaurant','shawarma','kabab','ramen','pizza','ninja','zatar','royal','atilla','fish','pf chang','lunch','breakfast','food','chai','yelloe river','yellow river','qnl food']},
+  {id:'groceries',name:'Groceries',icon:'🛒',color:'#69db7c',keywords:['almeera','lulu','family grocery','grocery','ansar','malabar','fanar']},
+  {id:'sweets',name:'Coffee & Sweets',icon:'☕',color:'#d4a373',keywords:['coffee','tea','baskin','pinkberry','pink berry','cheesecake','brownie','tiger cookies','daiso','cinema popcorn','popcorn','haus','house of tea','tea time','tea word','tea rtime','cookie','cake']},
+  {id:'transport',name:'Transport',icon:'⛽',color:'#74c0fc',keywords:['petrol','ptrol','uber','parking','bos','taxi','careem']},
+  {id:'telecom',name:'Telecom & Internet',icon:'📶',color:'#9775fa',keywords:['ooredoo','vodafone','internet','wifi']},
+  {id:'shopping',name:'Shopping & Clothing',icon:'🛍️',color:'#f783ac',keywords:['pull n bear','pull&bear','h&m','hnm','sephora','bfless','centrepoint','zara']},
+  {id:'entertainment',name:'Entertainment',icon:'🎬',color:'#5cdbd3',keywords:['cinema','padel','cricket','xfire','game','vox','movie']},
+  {id:'health',name:'Health & Pharmacy',icon:'💊',color:'#ff8787',keywords:['pharmacy','medicine','medicie','clinic','hospital','dentist']},
+  {id:'subs',name:'Subscriptions',icon:'📱',color:'#7c5cff',keywords:['chatgpt','gpt','netflix','spotify','software','subscription','application fees']},
+  {id:'personal',name:'Personal Care',icon:'🧴',color:'#ffd43b',keywords:['laundry','lundry','salon','barber','spa']},
+  {id:'cash',name:'Cash Withdrawals',icon:'💵',color:'#868e96',keywords:['cash','manu bank','atm','withdraw'],isTransfer:true},
+  {id:'vacation',name:'Vacation',icon:'✈️',color:'#4dabf7',keywords:['ticket','flight','hotel','booking','airbnb','airline']},
+  {id:'gifts',name:'Gifts & Family',icon:'🎁',color:'#e599f7',keywords:['gift','mummy','dad','mom','family']},
+  {id:'misc',name:'Miscellaneous',icon:'📦',color:'#adb5bd',keywords:[]},
+  {id:'auto',name:'Auto Repair',icon:'🔧',color:'#fab005',keywords:['mechanic','car repair','garage','tyre']},
+  {id:'charity',name:'Charity & Sadqah',icon:'🕌',color:'#63e6be',keywords:['sadqah','sadaqah','charity','zakat','donation']},
+  {id:'investments',name:'Savings & Investments',icon:'💰',color:'#ffd43b',keywords:['gold scheme','gold','investment','stocks','crypto','sip']}
+];
+
+const DEFAULT_FIXED = [
+  {id:'fx_sadqah', name:'Sadqah', amount:330, categoryId:'charity', day:1, enabled:true},
+  {id:'fx_gold',   name:'Gold Scheme', amount:600, categoryId:'investments', day:1, enabled:true}
+];
+
+const BOOTSTRAP_TXS = [
+  ['OOREDOO',50],['BASKIN ROBIN',22],['Lundry',9],['keeta',24],['petrol',50],['talabat',26],['ninja ramen',135],['OOREDOO',200],['talabat',24],['pink berry',30],['sephora',137],['bfless',133],['tea word',15],['yelloe river',37],['almeera',135],['pizza',65],['talabat',16],['qnl food',43],['petrol',100],['internet home',600],['talabat',45],['cash',1000],['cash',500],['cash',1000],['cash',200],['zatar restaurent',71],['royal tase food',37],['talabat',28],['snoonu',53],['talabat',99],['talabat',28],['keeta',34],['padel',200],['manu bank',500],['bos',24],['tiger cookies',40],['cash',2000],['almeera',175],['talabat',110],['coffe',36],['daiso',14],['atilla',55],['food',57],['talabat',21],['software subscription chatgpt',100],['petrol',100],['tea rtime',15],['talabat',61],['application fees',10],['cheesecake',28],['almeera',180],['talabat',75],['keeta',35],['pull n bear',250],['cricket',30],['malabar',600],['lulu',180],['talabat',45],['keeta',40],['fanar',96],['parking',6],['OOREDOO',10],['bos',25],['pull n bear',310],['mummy gift',338],['OOREDOO',100],['petrol',135],['laundry',33],['xfire',33],['shawarma',20],['breakfast',6],['lunch',23],['talabat',41],['ticket',1590],['grocery',25],['petrol',30],['tea time',16],['snoonu',50],['breakfast',6],['cash',100],['kabab',85],['parking',6],['mzn gpt',60],['grocery',10],['brownie',8],['lunch',25],['almeera',250],['talabat',28],['OOREDOO',40],['shawarma',26],['cinema',70],['popcorn',12],['food',18],['fish rest',198],['chai',2],['ptrol',100],['house of tea',10],['haus cafe',50],['familt grocery',510],['uber',32],['uber',7],['keeta',25],['uber',33],['car mechanic',1745],['talabat',40],['talabat',20],['talabat',60],['ansar gallery',35],['OOREDOO',10],['uber',25],['hnm',148],['pf chang pinberry',77],['pharmacy',71],['mzn medicie',31],['parking',5],['keeta',39],['uber',6]
+];
+
+let state = {
+  income: 10000,
+  savings: { balance: 15000, monthlyTarget: 1200, deposits: [] },
+  annualSavingsTarget: 14400,
+  trips: [],
+  transactions: [],
+  categories: DEFAULT_CATS,
+  fixedMonthly: DEFAULT_FIXED,
+  range: 'thisMonth',
+  seeded: false
+};
+
+function ensureFixedMonthlyCategories(){
+  // make sure new categories exist for users with old saved state
+  ['charity','investments'].forEach(id=>{
+    if(!state.categories.find(c=>c.id===id)){
+      const def = DEFAULT_CATS.find(c=>c.id===id);
+      if(def) state.categories.push(def);
+    }
+  });
+}
+
+function applyFixedMonthly(){
+  // For each enabled fixed item, ensure a transaction exists for the current month
+  if(!state.fixedMonthly) state.fixedMonthly = DEFAULT_FIXED;
+  const today = new Date();
+  const y = today.getFullYear(), m = today.getMonth();
+  const monthPrefix = `${y}-${String(m+1).padStart(2,'0')}`;
+  let added = 0;
+  state.fixedMonthly.forEach(fx=>{
+    if(!fx.enabled) return;
+    const exists = state.transactions.some(t=>t.fixedId===fx.id && t.date.startsWith(monthPrefix));
+    if(!exists){
+      const day = Math.min(Math.max(1, fx.day||1), new Date(y,m+1,0).getDate());
+      const dateStr = `${monthPrefix}-${String(day).padStart(2,'0')}`;
+      state.transactions.push({
+        id:'t'+Date.now()+'_fx_'+fx.id,
+        date: dateStr,
+        merchant: fx.name,
+        amount: fx.amount,
+        categoryId: fx.categoryId,
+        payment: 'transfer',
+        notes: 'Fixed monthly',
+        fixedId: fx.id
+      });
+      added++;
+    }
+  });
+  if(added>0) saveState();
+}
+
+function seedTransactions(){
+  // Distribute the bootstrap list across the current month, days 1..today
+  const today = new Date();
+  const y = today.getFullYear(), m = today.getMonth();
+  const lastDay = Math.min(today.getDate(), new Date(y,m+1,0).getDate());
+  const out = [];
+  BOOTSTRAP_TXS.forEach((pair, i)=>{
+    const [merchant, amount] = pair;
+    // spread evenly across days 1..lastDay
+    const day = Math.max(1, Math.min(lastDay, Math.ceil(((i+1)/BOOTSTRAP_TXS.length)*lastDay)));
+    const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const categoryId = autoCategorize(merchant);
+    const isCash = merchant.toLowerCase().includes('cash') || merchant.toLowerCase().includes('manu bank');
+    out.push({
+      id:'t'+Date.now()+'_'+i,
+      date: dateStr,
+      merchant,
+      amount,
+      categoryId,
+      payment: isCash ? 'cash' : 'card',
+      notes: ''
+    });
+  });
+  state.transactions = out;
+  state.seeded = true;
+  saveState();
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      state = {...state, ...s};
+      if(!state.categories || state.categories.length===0) state.categories = DEFAULT_CATS;
+    }
+  }catch(e){console.error(e)}
+}
+function saveState(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+/* ====================== HELPERS ====================== */
+const fmtQAR = n => 'QAR ' + (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtShort = n => {
+  n = Number(n)||0;
+  if(Math.abs(n)>=1000) return 'QAR ' + (n/1000).toFixed(n>=10000?0:1) + 'k';
+  return 'QAR ' + n.toFixed(0);
+};
+const todayISO = () => new Date().toISOString().slice(0,10);
+const monthKey = d => d.slice(0,7);
+const yearKey = d => d.slice(0,4);
+
+function categoryById(id){ return state.categories.find(c=>c.id===id) || state.categories[state.categories.length-1]; }
+function autoCategorize(merchant){
+  const m = merchant.toLowerCase().trim();
+  for(const c of state.categories){
+    for(const k of (c.keywords||[])){
+      if(m.includes(k.toLowerCase())) return c.id;
+    }
+  }
+  return 'misc';
+}
+
+function rangeFilter(tx, range){
+  const d = new Date();
+  const y = d.getFullYear(), m = d.getMonth();
+  if(range==='thisMonth'){
+    return tx.filter(t=>{const td=new Date(t.date);return td.getFullYear()===y && td.getMonth()===m});
+  }
+  if(range==='lastMonth'){
+    const lm = m===0?11:m-1; const ly=m===0?y-1:y;
+    return tx.filter(t=>{const td=new Date(t.date);return td.getFullYear()===ly && td.getMonth()===lm});
+  }
+  if(range==='thisYear') return tx.filter(t=>new Date(t.date).getFullYear()===y);
+  if(range==='lastYear') return tx.filter(t=>new Date(t.date).getFullYear()===y-1);
+  return tx;
+}
+function nonTransfer(txs){ return txs.filter(t=>!categoryById(t.categoryId).isTransfer); }
+function sumAmt(txs){ return txs.reduce((s,t)=>s+Number(t.amount||0),0); }
+
+function rangeIncomeMultiplier(range){
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  if(range==='thisMonth'||range==='lastMonth') return 1;
+  if(range==='thisYear') return m+1; // months elapsed inclusive
+  if(range==='lastYear') return 12;
+  if(range==='all'){
+    if(state.transactions.length===0) return 1;
+    const dates = state.transactions.map(t=>new Date(t.date));
+    const min = new Date(Math.min(...dates));
+    const months = (y - min.getFullYear())*12 + (m - min.getMonth()) + 1;
+    return Math.max(1, months);
+  }
+  return 1;
+}
+
+/* ====================== ROUTING ====================== */
+let currentView = 'dashboard';
+function setView(v){
+  currentView = v;
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
+  document.getElementById('pageTitle').textContent = {dashboard:'Dashboard',transactions:'Transactions',savings:'Savings & Goals',annual:'Annual Overview',insights:'Insights',settings:'Settings'}[v];
+  render();
+}
+
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+document.querySelectorAll('#rangeToggle button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#rangeToggle button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); state.range = b.dataset.range; render();
+}));
+
+/* ====================== ADD MODAL ====================== */
+const addModal = document.getElementById('addModal');
+function openAdd(){
+  document.getElementById('txAmount').value='';
+  document.getElementById('txMerchant').value='';
+  document.getElementById('txNotes').value='';
+  document.getElementById('txDate').value = todayISO();
+  populateCatSelect(document.getElementById('txCategory'),'misc');
+  addModal.classList.add('open');
+  setTimeout(()=>document.getElementById('txAmount').focus(),50);
+}
+function closeAdd(){ addModal.classList.remove('open'); }
+document.getElementById('fab').addEventListener('click', openAdd);
+document.getElementById('cancelAdd').addEventListener('click', closeAdd);
+document.getElementById('saveAdd').addEventListener('click', ()=>{ if(saveTx()) closeAdd(); });
+document.getElementById('saveAddAnother').addEventListener('click', ()=>{ if(saveTx()){ document.getElementById('txAmount').value=''; document.getElementById('txMerchant').value=''; document.getElementById('txAmount').focus(); }});
+addModal.addEventListener('click',(e)=>{ if(e.target===addModal) closeAdd(); });
+
+function populateCatSelect(sel, selectedId){
+  sel.innerHTML = state.categories.map(c=>`<option value="${c.id}" ${c.id===selectedId?'selected':''}>${c.icon} ${c.name}</option>`).join('');
+}
+
+const merchantInput = document.getElementById('txMerchant');
+merchantInput.addEventListener('input',()=>{
+  const v = merchantInput.value.toLowerCase();
+  // autocomplete from past entries
+  const sl = document.getElementById('suggestList');
+  if(v.length<2){ sl.classList.remove('open'); }
+  else {
+    const matches = [...new Set(state.transactions.map(t=>t.merchant))].filter(m=>m.toLowerCase().includes(v)).slice(0,5);
+    if(matches.length){
+      sl.innerHTML = matches.map(m=>{const c=categoryById(autoCategorize(m));return `<div data-m="${m}"><span>${m}</span><span class="cat-pill">${c.icon} ${c.name}</span></div>`}).join('');
+      sl.classList.add('open');
+      sl.querySelectorAll('div').forEach(d=>d.addEventListener('click',()=>{
+        merchantInput.value = d.dataset.m;
+        document.getElementById('txCategory').value = autoCategorize(d.dataset.m);
+        sl.classList.remove('open');
+      }));
+    } else sl.classList.remove('open');
+  }
+  // auto-set category
+  const guess = autoCategorize(v);
+  if(guess && guess!=='misc') document.getElementById('txCategory').value = guess;
+});
+
+function saveTx(){
+  const amount = parseFloat(document.getElementById('txAmount').value);
+  const merchant = document.getElementById('txMerchant').value.trim();
+  const categoryId = document.getElementById('txCategory').value;
+  const date = document.getElementById('txDate').value || todayISO();
+  const payment = document.getElementById('txPayment').value;
+  const notes = document.getElementById('txNotes').value.trim();
+  if(!amount || !merchant){ alert('Amount and merchant required'); return false; }
+  state.transactions.push({id:'t'+Date.now()+Math.random().toString(36).slice(2,6),date,merchant,amount,categoryId,payment,notes});
+  saveState(); render();
+  return true;
+}
+
+/* ====================== TRIP MODAL ====================== */
+const tripModal = document.getElementById('tripModal');
+let editingTripId = null;
+function openTrip(t){
+  editingTripId = t?t.id:null;
+  document.getElementById('tripModalTitle').textContent = t?'Edit trip':'Plan a trip';
+  document.getElementById('tripName').value = t?t.name:'';
+  document.getElementById('tripDest').value = t?t.destination:'';
+  document.getElementById('tripDate').value = t?t.targetDate:'';
+  document.getElementById('tripCost').value = t?t.estimatedCost:'';
+  document.getElementById('tripSaved').value = t?t.savedSoFar:0;
+  tripModal.classList.add('open');
+}
+function closeTrip(){ tripModal.classList.remove('open'); editingTripId=null; }
+document.getElementById('cancelTrip').addEventListener('click', closeTrip);
+tripModal.addEventListener('click',e=>{if(e.target===tripModal) closeTrip()});
+document.getElementById('saveTrip').addEventListener('click',()=>{
+  const name = document.getElementById('tripName').value.trim();
+  const destination = document.getElementById('tripDest').value.trim();
+  const targetDate = document.getElementById('tripDate').value;
+  const estimatedCost = parseFloat(document.getElementById('tripCost').value)||0;
+  const savedSoFar = parseFloat(document.getElementById('tripSaved').value)||0;
+  if(!name||!targetDate||!estimatedCost){alert('Name, date, and cost are required');return}
+  if(editingTripId){
+    const t = state.trips.find(x=>x.id===editingTripId);
+    Object.assign(t,{name,destination,targetDate,estimatedCost,savedSoFar});
+  } else {
+    state.trips.push({id:'tr'+Date.now(),name,destination,targetDate,estimatedCost,savedSoFar,status:'planned'});
+  }
+  saveState(); closeTrip(); render();
+});
+
+/* ====================== RENDER ====================== */
+function render(){
+  const root = document.getElementById('content');
+  if(currentView==='dashboard') root.innerHTML = renderDashboard();
+  else if(currentView==='transactions') root.innerHTML = renderTransactions();
+  else if(currentView==='savings') root.innerHTML = renderSavings();
+  else if(currentView==='annual') root.innerHTML = renderAnnual();
+  else if(currentView==='insights') root.innerHTML = renderInsights();
+  else if(currentView==='settings') root.innerHTML = renderSettings();
+  // post-render: charts + listeners
+  if(currentView==='dashboard') drawDashboardCharts();
+  if(currentView==='annual') drawAnnualCharts();
+  if(currentView==='insights') drawInsightsCharts();
+  attachDelegated();
+}
+
+/* ----- Dashboard ----- */
+function renderDashboard(){
+  const txs = rangeFilter(state.transactions, state.range);
+  const txsExp = nonTransfer(txs);
+  const totalSpent = sumAmt(txsExp);
+  const incomeMult = rangeIncomeMultiplier(state.range);
+  const totalIncome = state.income * incomeMult;
+  const remaining = totalIncome - totalSpent;
+  const targetSaved = state.savings.monthlyTarget * incomeMult;
+  const saved = Math.max(0, remaining); // simplistic: free cash counts as saved
+  const spendPct = totalIncome>0 ? Math.min(100,(totalSpent/totalIncome)*100) : 0;
+  const ringClass = spendPct < 60 ? '' : spendPct < 85 ? 'warn' : 'danger';
+
+  // last period for delta
+  const prevRange = state.range==='thisMonth'?'lastMonth':state.range==='thisYear'?'lastYear':null;
+  let delta = null;
+  if(prevRange){
+    const prev = sumAmt(nonTransfer(rangeFilter(state.transactions,prevRange)));
+    if(prev>0) delta = ((totalSpent-prev)/prev)*100;
+  }
+
+  // category breakdown
+  const byCat = {};
+  txsExp.forEach(t=>{ byCat[t.categoryId] = (byCat[t.categoryId]||0) + Number(t.amount); });
+  const catSorted = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+
+  // recent
+  const recent = [...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+
+  // upcoming trip cost
+  const trip = state.trips.filter(t=>t.status!=='archived').sort((a,b)=>a.targetDate.localeCompare(b.targetDate))[0];
+
+  return `
+    <div class="grid grid-4">
+      ${stat('Income', fmtQAR(totalIncome), state.range==='thisMonth'?'monthly':'period total', null)}
+      ${stat('Spent', fmtQAR(totalSpent), `${txsExp.length} transactions`, delta!==null?{val:delta,reverse:true}:null)}
+      ${stat('Remaining', fmtQAR(remaining), remaining>=targetSaved?'on track':'below savings target', null, remaining>=0?'green':'danger')}
+      ${stat('Saved (period)', fmtQAR(saved), `goal ${fmtQAR(targetSaved)}`, null)}
+    </div>
+
+    <div class="grid grid-3" style="margin-top:16px">
+      <div class="card hero-card" style="grid-column:span 1">
+        <h3>Budget Health</h3>
+        <div class="chart-wrap" style="height:220px">
+          <canvas id="ringChart"></canvas>
+          <div class="chart-center"><div class="v">${spendPct.toFixed(0)}%</div><div class="l">of income spent</div></div>
+        </div>
+        <div style="text-align:center;margin-top:6px"><span class="chip ${ringClass||'accent'}">${spendPct<60?'Healthy':spendPct<85?'Watch out':'Over budget'}</span></div>
+      </div>
+
+      <div class="card" style="grid-column:span 2">
+        <h3>Spending by Category</h3>
+        <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+          <div class="chart-wrap" style="height:220px;flex:1;min-width:220px;max-width:300px"><canvas id="catChart"></canvas></div>
+          <div style="flex:1;min-width:200px">
+            ${catSorted.length===0?emptyState('No spending in this range yet'):catSorted.slice(0,5).map(([cid,amt])=>{
+              const c = categoryById(cid);
+              const pct = (amt/totalSpent*100).toFixed(0);
+              return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+                <div class="tx-icon" style="background:${c.color}22;width:32px;height:32px">${c.icon}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px"><span style="font-weight:500">${c.name}</span><span style="color:var(--text-2)">${fmtShort(amt)}</span></div>
+                  <div class="progress" style="height:6px;margin:0"><div class="progress-fill" style="width:${pct}%;background:${c.color}"></div></div>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card">
+        <h3>Daily Spending — ${state.range==='thisYear'||state.range==='lastYear'?'monthly':'this period'}</h3>
+        <div style="height:200px"><canvas id="dailyChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Savings Snapshot</h3>
+        <div style="font-size:12px;color:var(--text-2);margin-bottom:6px">General Savings</div>
+        <div style="font-size:22px;font-weight:700;margin-bottom:4px">${fmtQAR(state.savings.balance)}</div>
+        <div class="progress"><div class="progress-fill" style="width:${Math.min(100, (state.savings.balance/state.annualSavingsTarget)*100)}%"></div></div>
+        <div style="font-size:12px;color:var(--text-3);margin-bottom:14px">${((state.savings.balance/state.annualSavingsTarget)*100).toFixed(0)}% toward annual ${fmtShort(state.annualSavingsTarget)}</div>
+
+        ${trip?`
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:6px">Next trip — ${trip.name}</div>
+          <div style="font-size:18px;font-weight:600;margin-bottom:4px">${fmtQAR(trip.savedSoFar)} <span style="font-size:12px;color:var(--text-3)">/ ${fmtQAR(trip.estimatedCost)}</span></div>
+          <div class="progress"><div class="progress-fill" style="width:${Math.min(100,(trip.savedSoFar/trip.estimatedCost)*100)}%;background:linear-gradient(90deg,var(--accent-2),var(--accent))"></div></div>
+          <div style="font-size:12px;color:var(--text-3)">${tripStatus(trip)}</div>
+        `:`<div class="empty" style="padding:20px"><div class="title" style="font-size:13px">No trips planned</div><button class="btn btn-ghost" data-action="planTrip" style="margin-top:8px">Plan a vacation →</button></div>`}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">Recent Transactions</h3><button class="btn btn-ghost" data-action="goTx" style="padding:6px 12px;font-size:12px">See all →</button></div>
+      ${recent.length===0?emptyStateBig('No transactions yet','Tap the + to log your first expense'):recent.map(txRow).join('')}
+    </div>
+  `;
+}
+
+function stat(label, value, sub, delta, accent){
+  let d = '';
+  if(delta){
+    const v = delta.val;
+    const cls = (delta.reverse ? (v<0?'up':v>0?'down':'neutral') : (v>0?'up':v<0?'down':'neutral'));
+    d = `<span class="delta ${cls}">${v>0?'+':''}${v.toFixed(1)}% vs last</span>`;
+  }
+  const accentColor = accent==='danger' ? 'var(--danger)' : 'var(--accent)';
+  const valueColor = accent==='green' ? 'color:var(--green)' : accent==='danger' ? 'color:var(--danger)' : '';
+  const cardBg = accent==='green' ? 'background:linear-gradient(135deg,rgba(0,212,170,0.12),rgba(0,212,170,0.04));border-color:rgba(0,212,170,0.3)' : '';
+  return `<div class="stat" style="${cardBg}"><div class="stat-accent" style="background:${accentColor}"></div><div class="stat-label">${label}</div><div class="stat-value" style="${valueColor}">${value}</div><div class="stat-sub">${sub}</div>${d}</div>`;
+}
+
+function emptyState(msg){return `<div class="empty"><div class="title">${msg}</div></div>`}
+function emptyStateBig(t,sub){return `<div class="empty"><div class="icon">○</div><div class="title">${t}</div><div>${sub||''}</div></div>`}
+
+function tripStatus(trip){
+  const today = new Date();
+  const target = new Date(trip.targetDate);
+  const monthsLeft = Math.max(0.1,(target.getFullYear()-today.getFullYear())*12 + (target.getMonth()-today.getMonth()) + (target.getDate()-today.getDate())/30);
+  const remain = trip.estimatedCost - trip.savedSoFar;
+  if(remain<=0) return '✓ Fully funded';
+  const perMonth = remain/monthsLeft;
+  return `Save ${fmtShort(perMonth)}/mo for ${monthsLeft.toFixed(1)} more months`;
+}
+
+function txRow(t){
+  const c = categoryById(t.categoryId);
+  const dt = new Date(t.date);
+  const dateStr = dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  return `<div class="tx-row">
+    <div class="tx-icon" style="background:${c.color}22">${c.icon}</div>
+    <div class="tx-info">
+      <div class="tx-merchant">${t.merchant}</div>
+      <div class="tx-meta">${c.name} · ${dateStr}${t.notes?' · '+t.notes:''}</div>
+    </div>
+    <div class="tx-amount ${c.isTransfer?'transfer':''}">${c.isTransfer?'⇄':'-'} ${fmtQAR(t.amount)}</div>
+    <div class="tx-actions"><button data-action="delTx" data-id="${t.id}" title="Delete">×</button></div>
+  </div>`;
+}
+
+/* ----- Transactions ----- */
+function renderTransactions(){
+  const txs = rangeFilter(state.transactions, state.range);
+  const totalExp = sumAmt(nonTransfer(txs));
+  return `
+    <div class="grid grid-3" style="margin-bottom:16px">
+      ${stat('Transactions', txs.length, 'in selected range')}
+      ${stat('Spent (excl. transfers)', fmtQAR(totalExp), '')}
+      ${stat('Avg per transaction', fmtQAR(txs.length?totalExp/txs.length:0), '')}
+    </div>
+    <div class="card">
+      <div class="filters">
+        <input type="text" id="txSearch" placeholder="Search merchant…" />
+        <select id="txCatFilter"><option value="">All categories</option>${state.categories.map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('')}</select>
+        <select id="txSort"><option value="date_desc">Newest first</option><option value="date_asc">Oldest first</option><option value="amt_desc">Amount (high → low)</option><option value="amt_asc">Amount (low → high)</option></select>
+        <button class="btn btn-ghost" data-action="exportCSV">Export CSV</button>
+      </div>
+      <div id="txList">${txs.length===0?emptyStateBig('No transactions in range',''):[...txs].sort((a,b)=>b.date.localeCompare(a.date)).map(txRow).join('')}</div>
+    </div>
+  `;
+}
+
+/* ----- Savings ----- */
+function renderSavings(){
+  const yearSpent = sumAmt(nonTransfer(rangeFilter(state.transactions,'thisYear')));
+  const monthSpent = sumAmt(nonTransfer(rangeFilter(state.transactions,'thisMonth')));
+  const monthsElapsed = (new Date()).getMonth()+1;
+  const avgMonthSpend = monthsElapsed>0?yearSpent/monthsElapsed:monthSpent;
+  const realisticSave = Math.max(0, state.income - avgMonthSpend);
+  const trips = [...state.trips].sort((a,b)=>a.targetDate.localeCompare(b.targetDate));
+
+  // recommendation
+  const txYear = nonTransfer(rangeFilter(state.transactions,'thisYear'));
+  const byCat = {}; txYear.forEach(t=>{byCat[t.categoryId]=(byCat[t.categoryId]||0)+Number(t.amount)});
+  const top = Object.entries(byCat).sort((a,b)=>b[1]-a[1])[0];
+  let suggestion = '';
+  if(realisticSave < state.savings.monthlyTarget && top){
+    const c = categoryById(top[0]);
+    const monthlyAvg = top[1]/Math.max(1,monthsElapsed);
+    const cut = monthlyAvg*0.3;
+    suggestion = `Tight month? Your top category is <b>${c.name}</b> at ~${fmtShort(monthlyAvg)}/mo. Trimming ~30% would free ${fmtShort(cut)} for savings.`;
+  }
+
+  return `
+    <div class="grid grid-2">
+      <div class="card hero-card">
+        <h3>General Savings</h3>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px">
+          <div><div style="font-size:12px;color:var(--text-2)">Current balance</div><div style="font-size:30px;font-weight:700;letter-spacing:-0.02em">${fmtQAR(state.savings.balance)}</div></div>
+          <div style="text-align:right"><div style="font-size:12px;color:var(--text-2)">Annual target</div><div style="font-size:18px;font-weight:600">${fmtQAR(state.annualSavingsTarget)}</div></div>
+        </div>
+        <div class="progress"><div class="progress-fill" style="width:${Math.min(100,(state.savings.balance/state.annualSavingsTarget)*100)}%"></div></div>
+        <div style="font-size:12px;color:var(--text-3);margin-bottom:14px">${((state.savings.balance/state.annualSavingsTarget)*100).toFixed(1)}% of annual goal</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" data-action="depositSavings">+ Deposit</button>
+          <button class="btn btn-ghost" data-action="withdrawSavings">− Withdraw</button>
+        </div>
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:4px">Monthly target</div>
+          <div style="font-size:18px;font-weight:600">${fmtQAR(state.savings.monthlyTarget)} per month</div>
+          <div style="font-size:12px;color:var(--text-3);margin-top:4px">12-month projection at current pace: <b style="color:var(--accent)">${fmtQAR(state.savings.balance + state.savings.monthlyTarget*12)}</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Smart Suggestion</h3>
+        <div style="font-size:13px;line-height:1.6;color:var(--text-2);margin-bottom:14px">
+          You earn <b style="color:var(--text)">${fmtQAR(state.income)}</b>/month. Based on the last ${monthsElapsed} months, you average <b style="color:var(--text)">${fmtShort(avgMonthSpend)}</b>/month in spending. That leaves about <b style="color:var(--accent)">${fmtShort(realisticSave)}</b>/month free to save.
+        </div>
+        ${suggestion?`<div style="padding:12px;background:rgba(255,181,71,0.08);border:1px solid rgba(255,181,71,0.2);border-radius:10px;font-size:13px;line-height:1.5">${suggestion}</div>`:`<div style="padding:12px;background:rgba(0,212,170,0.08);border:1px solid rgba(0,212,170,0.2);border-radius:10px;font-size:13px;color:var(--accent)">✓ You're on track to hit your QAR ${state.savings.monthlyTarget} target.</div>`}
+
+        <div style="margin-top:18px">
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:8px">"What if I save more?"</div>
+          <input type="range" id="saveSlider" min="500" max="3000" step="100" value="${state.savings.monthlyTarget}" style="width:100%" />
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px"><span>500</span><span id="sliderLabel" style="color:var(--accent);font-weight:600">${fmtShort(state.savings.monthlyTarget)}/mo → ${fmtShort(state.savings.balance + state.savings.monthlyTarget*12)} in 1 yr</span><span>3000</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="margin:0">Vacation Trips</h3>
+        <button class="btn btn-primary" data-action="planTrip">+ Plan trip</button>
+      </div>
+      ${trips.length===0?emptyStateBig('No trips planned','You take 2 vacations per year — let us plan the next one'):trips.map(tripCard).join('')}
+    </div>
+  `;
+}
+
+function tripCard(t){
+  const today = new Date();
+  const target = new Date(t.targetDate);
+  const monthsLeft = Math.max(0.1,(target.getFullYear()-today.getFullYear())*12 + (target.getMonth()-today.getMonth()) + (target.getDate()-today.getDate())/30);
+  const remain = t.estimatedCost - t.savedSoFar;
+  const perMonth = Math.max(0, remain/monthsLeft);
+  const pct = Math.min(100,(t.savedSoFar/t.estimatedCost)*100);
+  const onTrack = perMonth <= state.savings.monthlyTarget * 1.5;
+  return `<div style="padding:16px;background:var(--card-2);border-radius:12px;margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:16px;font-weight:600">✈️ ${t.name}</div>
+        <div style="font-size:12px;color:var(--text-2);margin-top:2px">${t.destination} · ${target.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} · ${monthsLeft.toFixed(1)} months away</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:18px;font-weight:700">${fmtQAR(t.savedSoFar)}<span style="font-size:13px;color:var(--text-3);font-weight:500"> / ${fmtQAR(t.estimatedCost)}</span></div>
+        <div style="font-size:12px;color:${onTrack?'var(--accent)':'var(--warn)'};margin-top:2px">${remain<=0?'✓ Fully funded':'Save '+fmtShort(perMonth)+'/mo · '+(onTrack?'on track':'aggressive')}</div>
+      </div>
+    </div>
+    <div class="progress" style="margin-top:10px"><div class="progress-fill ${pct>=100?'':onTrack?'':'warn'}" style="width:${pct}%"></div></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn btn-ghost" data-action="addToTrip" data-id="${t.id}" style="padding:6px 12px;font-size:12px">+ Add savings</button>
+      <button class="btn btn-ghost" data-action="editTrip" data-id="${t.id}" style="padding:6px 12px;font-size:12px">Edit</button>
+      <button class="btn btn-danger" data-action="delTrip" data-id="${t.id}" style="padding:6px 12px;font-size:12px">Delete</button>
+    </div>
+  </div>`;
+}
+
+/* ----- Annual ----- */
+function renderAnnual(){
+  const y = new Date().getFullYear();
+  const yearTx = state.transactions.filter(t=>new Date(t.date).getFullYear()===y);
+  const expTx = nonTransfer(yearTx);
+  const yearSpent = sumAmt(expTx);
+  const monthsElapsed = (new Date()).getMonth()+1;
+  const yearIncome = state.income * monthsElapsed;
+  const yearSaved = Math.max(0, yearIncome - yearSpent);
+  const avgMonth = yearSpent / monthsElapsed;
+
+  // monthly breakdown
+  const monthly = {};
+  for(let i=0;i<12;i++) monthly[i] = {spent:0,count:0};
+  expTx.forEach(t=>{ const m = new Date(t.date).getMonth(); monthly[m].spent += Number(t.amount); monthly[m].count++; });
+  // best/worst saving month
+  let best=null, worst=null;
+  for(let i=0;i<monthsElapsed;i++){
+    const saved = state.income - monthly[i].spent;
+    if(best===null||saved>best.saved) best={i,saved};
+    if(worst===null||saved<worst.saved) worst={i,saved};
+  }
+  const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  // year-end forecast
+  const fcSpent = avgMonth * 12;
+  const fcSaved = state.income*12 - fcSpent;
+
+  // year category totals
+  const byCat = {};
+  expTx.forEach(t=>{byCat[t.categoryId]=(byCat[t.categoryId]||0)+Number(t.amount)});
+  const catSorted = Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,8);
+
+  // vacation rollup
+  const tripsYear = state.trips.filter(t=>new Date(t.targetDate).getFullYear()===y);
+
+  return `
+    <div class="grid grid-4">
+      ${stat('YTD Income', fmtQAR(yearIncome), `${monthsElapsed} months`)}
+      ${stat('YTD Spent', fmtQAR(yearSpent), `${expTx.length} transactions`)}
+      ${stat('YTD Saved', fmtQAR(yearSaved), `goal ${fmtShort(state.annualSavingsTarget)}`)}
+      ${stat('Avg / month', fmtShort(avgMonth), 'spending')}
+    </div>
+    <div class="grid grid-2" style="margin-top:16px">
+      ${stat('Best saving month', best?mNames[best.i]+' ('+fmtShort(best.saved)+')':'—', '')}
+      ${stat('Worst saving month', worst?mNames[worst.i]+' ('+fmtShort(worst.saved)+')':'—', '')}
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>12-Month Income vs Spending vs Savings</h3>
+      <div style="height:300px"><canvas id="annualBars"></canvas></div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card">
+        <h3>Year-End Forecast</h3>
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:14px">If your average monthly behavior continues:</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Total spent</span><b>${fmtQAR(fcSpent)}</b></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Total saved</span><b style="color:var(--accent)">${fmtQAR(fcSaved)}</b></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:14px"><span>vs annual savings goal</span><b class="${fcSaved>=state.annualSavingsTarget?'':''}" style="color:${fcSaved>=state.annualSavingsTarget?'var(--accent)':'var(--warn)'}">${fcSaved>=state.annualSavingsTarget?'✓ on track':'⚠ short by '+fmtShort(state.annualSavingsTarget-fcSaved)}</b></div>
+        <div class="progress"><div class="progress-fill ${fcSaved>=state.annualSavingsTarget?'':'warn'}" style="width:${Math.min(100,(fcSaved/state.annualSavingsTarget)*100)}%"></div></div>
+      </div>
+      <div class="card">
+        <h3>Top Categories This Year</h3>
+        ${catSorted.length===0?emptyState('No data yet'):catSorted.map(([cid,amt])=>{
+          const c = categoryById(cid);
+          const pct = (amt/yearSpent*100).toFixed(0);
+          return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <div class="tx-icon" style="background:${c.color}22;width:30px;height:30px;font-size:14px">${c.icon}</div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span>${c.name}</span><span style="color:var(--text-2)">${fmtShort(amt)} · ${pct}%</span></div>
+              <div class="progress" style="height:5px;margin:4px 0 0"><div class="progress-fill" style="width:${pct}%;background:${c.color}"></div></div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>Vacation Roll-up — ${y}</h3>
+      ${tripsYear.length===0?emptyState('No trips logged for this year'):tripsYear.map(t=>{
+        const totSpent = sumAmt(yearTx.filter(x=>x.categoryId==='vacation' && new Date(x.date).toISOString().slice(0,7)===t.targetDate.slice(0,7)));
+        return `<div style="padding:12px;background:var(--card-2);border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div><b>✈️ ${t.name}</b> <span style="color:var(--text-3);font-size:12px">· ${t.destination} · ${new Date(t.targetDate).toLocaleDateString('en-GB',{month:'short',year:'numeric'})}</span></div>
+          <div style="font-size:13px;color:var(--text-2)">Planned: <b style="color:var(--text)">${fmtQAR(t.estimatedCost)}</b> · Actual logged: <b style="color:var(--text)">${fmtQAR(totSpent)}</b></div>
+        </div>`;
+      }).join('')}
+      <div style="font-size:12px;color:var(--text-3);margin-top:8px">Annual vacation budget: ${fmtQAR(tripsYear.reduce((s,t)=>s+t.estimatedCost,0))}</div>
+    </div>
+  `;
+}
+
+/* ----- Insights ----- */
+function renderInsights(){
+  // Recurring detection: same merchant/category in 3+ months
+  const merchByMonth = {};
+  state.transactions.forEach(t=>{
+    const k = t.merchant.toLowerCase();
+    if(!merchByMonth[k]) merchByMonth[k] = new Set();
+    merchByMonth[k].add(t.date.slice(0,7));
+  });
+  const recurring = Object.entries(merchByMonth).filter(([_,s])=>s.size>=3).map(([m])=>m);
+  const recurTxs = state.transactions.filter(t=>recurring.includes(t.merchant.toLowerCase()));
+  const recurSum = {};
+  recurTxs.forEach(t=>{ const k=t.merchant; recurSum[k]=(recurSum[k]||0)+Number(t.amount)/Math.max(1,merchByMonth[k.toLowerCase()].size) });
+  const recurList = Object.entries(recurSum).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const recurTotal = Object.values(recurSum).reduce((a,b)=>a+b,0);
+
+  // biggest single this month
+  const biggest = [...nonTransfer(rangeFilter(state.transactions,'thisMonth'))].sort((a,b)=>b.amount-a.amount).slice(0,5);
+
+  // day of week
+  const dow = [0,0,0,0,0,0,0];
+  const dowCount = [0,0,0,0,0,0,0];
+  nonTransfer(state.transactions).forEach(t=>{const d=new Date(t.date).getDay();dow[d]+=Number(t.amount);dowCount[d]++});
+
+  return `
+    <div class="grid grid-2">
+      <div class="card hero-card">
+        <h3>Fixed / Recurring Costs</h3>
+        <div style="font-size:30px;font-weight:700;letter-spacing:-0.02em">${fmtQAR(recurTotal)}</div>
+        <div style="font-size:12px;color:var(--text-3);margin-bottom:14px">est. monthly fixed costs (avg)</div>
+        ${recurList.length===0?emptyState('Need 3+ months of data'):recurList.map(([m,a])=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="text-transform:capitalize">${m}</span><span style="color:var(--text-2)">${fmtShort(a)}/mo</span></div>`).join('')}
+      </div>
+      <div class="card">
+        <h3>Day-of-Week Pattern</h3>
+        <div style="height:240px"><canvas id="dowChart"></canvas></div>
+      </div>
+    </div>
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card">
+        <h3>Biggest Transactions This Month</h3>
+        ${biggest.length===0?emptyState('No transactions this month'):biggest.map(txRow).join('')}
+      </div>
+      <div class="card">
+        <h3>Category Trend (6 months)</h3>
+        <div style="height:240px"><canvas id="trendChart"></canvas></div>
+      </div>
+    </div>
+  `;
+}
+
+/* ----- Settings ----- */
+function renderSettings(){
+  return `
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Income & Targets</h3>
+        <div class="field"><label>Monthly income (QAR)</label><input type="number" id="setIncome" value="${state.income}" /></div>
+        <div class="field"><label>Savings starting balance (QAR)</label><input type="number" id="setBalance" value="${state.savings.balance}" /></div>
+        <div class="field"><label>Monthly savings target (QAR)</label><input type="number" id="setMonthlyTarget" value="${state.savings.monthlyTarget}" /></div>
+        <div class="field"><label>Annual savings target (QAR)</label><input type="number" id="setAnnualTarget" value="${state.annualSavingsTarget}" /></div>
+        <button class="btn btn-primary" data-action="saveSettings">Save changes</button>
+      </div>
+      <div class="card">
+        <h3>Data</h3>
+        <p style="font-size:13px;color:var(--text-2);line-height:1.5">Bulk import past transactions, export everything, or reset.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="btn btn-ghost" data-action="importPaste">Bulk paste import</button>
+          <button class="btn btn-ghost" data-action="exportAll">Export JSON</button>
+          <button class="btn btn-ghost" data-action="exportCSV">Export CSV</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-danger" data-action="clearTx">Delete all transactions</button>
+          <button class="btn btn-danger" data-action="resetAll">Reset everything</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Fixed Monthly Expenses</h3>
+      <div style="font-size:13px;color:var(--text-2);margin-bottom:14px">These auto-log on the chosen day each month. Toggle off to skip a month.</div>
+      ${(state.fixedMonthly||[]).map(fx=>{
+        const c = categoryById(fx.categoryId);
+        return `<div class="cat-row">
+          <div class="cicon" style="background:${c.color}22;color:${c.color}">${c.icon}</div>
+          <input type="text" value="${fx.name}" data-fx="${fx.id}" data-field="name" style="max-width:160px" />
+          <input type="number" value="${fx.amount}" data-fx="${fx.id}" data-field="amount" style="max-width:100px" placeholder="QAR" />
+          <select data-fx="${fx.id}" data-field="categoryId" style="max-width:160px">${state.categories.map(c=>`<option value="${c.id}" ${c.id===fx.categoryId?'selected':''}>${c.icon} ${c.name}</option>`).join('')}</select>
+          <input type="number" value="${fx.day}" data-fx="${fx.id}" data-field="day" style="max-width:60px" min="1" max="28" title="Day of month" />
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2)"><input type="checkbox" ${fx.enabled?'checked':''} data-fx="${fx.id}" data-field="enabled" style="width:auto" />on</label>
+          <button class="btn btn-danger" data-action="delFixed" data-id="${fx.id}" style="padding:6px 10px;font-size:12px">×</button>
+        </div>`;
+      }).join('')}
+      <button class="btn btn-ghost" data-action="addFixed" style="margin-top:8px">+ Add fixed expense</button>
+      <button class="btn btn-primary" data-action="saveFixed" style="margin-top:8px;margin-left:8px">Save fixed expenses</button>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>Categories</h3>
+      <div style="font-size:13px;color:var(--text-2);margin-bottom:14px">Edit names, colors, and keywords used for auto-categorization.</div>
+      ${state.categories.map(c=>`<div class="cat-row">
+        <div class="cicon" style="background:${c.color}22;color:${c.color}">${c.icon}</div>
+        <input type="text" value="${c.name}" data-cat="${c.id}" data-field="name" style="max-width:160px" />
+        <input type="color" value="${c.color}" data-cat="${c.id}" data-field="color" style="width:38px;padding:2px;height:32px" />
+        <input type="text" value="${(c.keywords||[]).join(', ')}" data-cat="${c.id}" data-field="keywords" placeholder="comma-separated keywords" />
+        ${c.id!=='misc'?`<button class="btn btn-danger" data-action="delCat" data-id="${c.id}" style="padding:6px 10px;font-size:12px">×</button>`:''}
+      </div>`).join('')}
+      <button class="btn btn-ghost" data-action="addCat" style="margin-top:8px">+ Add category</button>
+      <button class="btn btn-primary" data-action="saveCats" style="margin-top:8px;margin-left:8px">Save categories</button>
+    </div>
+  `;
+}
+
+/* ====================== EVENT DELEGATION ====================== */
+function attachDelegated(){
+  document.querySelectorAll('[data-action]').forEach(el=>{
+    el.onclick = (e)=>{
+      const a = el.dataset.action;
+      const id = el.dataset.id;
+      if(a==='delTx'){ if(confirm('Delete this transaction?')){ state.transactions = state.transactions.filter(t=>t.id!==id); saveState(); render(); }}
+      if(a==='goTx') setView('transactions');
+      if(a==='planTrip') openTrip(null);
+      if(a==='editTrip') openTrip(state.trips.find(t=>t.id===id));
+      if(a==='delTrip'){ if(confirm('Delete this trip?')){ state.trips = state.trips.filter(t=>t.id!==id); saveState(); render(); }}
+      if(a==='addToTrip'){ const v = prompt('Add how much to this trip saved amount? (QAR)'); const n=parseFloat(v); if(n){ const t=state.trips.find(x=>x.id===id); t.savedSoFar=(t.savedSoFar||0)+n; saveState(); render(); }}
+      if(a==='depositSavings'){ const v=prompt('Deposit how much? (QAR)'); const n=parseFloat(v); if(n){ state.savings.balance+=n; state.savings.deposits.push({date:todayISO(),amount:n,type:'deposit'}); saveState(); render(); }}
+      if(a==='withdrawSavings'){ const v=prompt('Withdraw how much? (QAR)'); const n=parseFloat(v); if(n){ state.savings.balance-=n; state.savings.deposits.push({date:todayISO(),amount:-n,type:'withdraw'}); saveState(); render(); }}
+      if(a==='clearTx'){ if(confirm('Delete ALL transactions? Your settings, categories, savings, and trips will be kept.')){ state.transactions = []; saveState(); render(); }}
+      if(a==='exportCSV') exportCSV();
+      if(a==='exportAll') exportJSON();
+      if(a==='importPaste') importPaste();
+      if(a==='resetAll'){ if(confirm('This will erase ALL data. Continue?')){ localStorage.removeItem(STORE_KEY); location.reload(); }}
+      if(a==='saveSettings'){
+        state.income = parseFloat(document.getElementById('setIncome').value)||state.income;
+        state.savings.balance = parseFloat(document.getElementById('setBalance').value)||state.savings.balance;
+        state.savings.monthlyTarget = parseFloat(document.getElementById('setMonthlyTarget').value)||state.savings.monthlyTarget;
+        state.annualSavingsTarget = parseFloat(document.getElementById('setAnnualTarget').value)||state.annualSavingsTarget;
+        saveState(); alert('Saved'); render();
+      }
+      if(a==='saveCats'){
+        document.querySelectorAll('[data-cat]').forEach(inp=>{
+          const c = state.categories.find(x=>x.id===inp.dataset.cat); if(!c) return;
+          const f = inp.dataset.field;
+          if(f==='name') c.name = inp.value;
+          if(f==='color') c.color = inp.value;
+          if(f==='keywords') c.keywords = inp.value.split(',').map(s=>s.trim()).filter(Boolean);
+        });
+        saveState(); alert('Categories saved'); render();
+      }
+      if(a==='addCat'){
+        const name = prompt('Category name?'); if(!name) return;
+        const id = name.toLowerCase().replace(/[^a-z0-9]/g,'_')+'_'+Date.now().toString(36);
+        state.categories.unshift({id,name,icon:'📁',color:'#74c0fc',keywords:[]});
+        saveState(); render();
+      }
+      if(a==='delCat'){ if(confirm('Delete this category? Transactions will move to Miscellaneous.')){ state.transactions.forEach(t=>{if(t.categoryId===id) t.categoryId='misc'}); state.categories = state.categories.filter(c=>c.id!==id); saveState(); render(); }}
+      if(a==='addFixed'){
+        const name = prompt('Fixed expense name?'); if(!name) return;
+        const amt = parseFloat(prompt('Monthly amount (QAR)?')); if(!amt) return;
+        state.fixedMonthly.push({id:'fx_'+Date.now(),name,amount:amt,categoryId:'misc',day:1,enabled:true});
+        saveState(); applyFixedMonthly(); render();
+      }
+      if(a==='delFixed'){ if(confirm('Delete this fixed expense? (Past transactions stay.)')){ state.fixedMonthly = state.fixedMonthly.filter(f=>f.id!==id); saveState(); render(); }}
+      if(a==='saveFixed'){
+        document.querySelectorAll('[data-fx]').forEach(inp=>{
+          const fx = state.fixedMonthly.find(f=>f.id===inp.dataset.fx); if(!fx) return;
+          const f = inp.dataset.field;
+          if(f==='name') fx.name = inp.value;
+          if(f==='amount') fx.amount = parseFloat(inp.value)||0;
+          if(f==='categoryId') fx.categoryId = inp.value;
+          if(f==='day') fx.day = Math.min(28, Math.max(1, parseInt(inp.value)||1));
+          if(f==='enabled') fx.enabled = inp.checked;
+        });
+        saveState();
+        // update existing fixed transactions for current month if amounts changed
+        const today = new Date(), monthPrefix = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+        state.fixedMonthly.forEach(fx=>{
+          const tx = state.transactions.find(t=>t.fixedId===fx.id && t.date.startsWith(monthPrefix));
+          if(tx){ tx.amount = fx.amount; tx.merchant = fx.name; tx.categoryId = fx.categoryId; }
+        });
+        applyFixedMonthly();
+        alert('Fixed expenses saved'); render();
+      }
+    };
+  });
+
+  // Filters on tx page
+  const ts = document.getElementById('txSearch'), tc = document.getElementById('txCatFilter'), so = document.getElementById('txSort');
+  if(ts){
+    const apply = ()=>{
+      let txs = rangeFilter(state.transactions, state.range);
+      const q = (ts.value||'').toLowerCase();
+      if(q) txs = txs.filter(t=>t.merchant.toLowerCase().includes(q)||(t.notes||'').toLowerCase().includes(q));
+      if(tc.value) txs = txs.filter(t=>t.categoryId===tc.value);
+      const sort = so.value;
+      txs.sort((a,b)=>{
+        if(sort==='date_desc') return b.date.localeCompare(a.date);
+        if(sort==='date_asc') return a.date.localeCompare(b.date);
+        if(sort==='amt_desc') return b.amount-a.amount;
+        if(sort==='amt_asc') return a.amount-b.amount;
+      });
+      document.getElementById('txList').innerHTML = txs.length?txs.map(txRow).join(''):emptyStateBig('No matches','');
+      attachDelegated();
+    };
+    [ts,tc,so].forEach(el=>el.oninput = apply);
+  }
+
+  // Save slider
+  const sl = document.getElementById('saveSlider');
+  if(sl){
+    const lbl = document.getElementById('sliderLabel');
+    sl.oninput = ()=>{ const v=Number(sl.value); lbl.textContent = `${fmtShort(v)}/mo → ${fmtShort(state.savings.balance + v*12)} in 1 yr`; };
+    sl.onchange = ()=>{ state.savings.monthlyTarget = Number(sl.value); state.annualSavingsTarget = Number(sl.value)*12; saveState(); render(); };
+  }
+}
+
+/* ====================== EXPORT / IMPORT ====================== */
+function exportCSV(){
+  const rows = [['date','merchant','amount','category','payment','notes']];
+  state.transactions.forEach(t=>rows.push([t.date,t.merchant,t.amount,categoryById(t.categoryId).name,t.payment,t.notes||'']));
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download='transactions.csv'; a.click();
+}
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download='riyal-data.json'; a.click();
+}
+function importPaste(){
+  const txt = prompt('Paste lines like:\n2026-04-25 talabat 45\nor:\nalmeera 250\n(amount and merchant required, date optional)');
+  if(!txt) return;
+  const lines = txt.split(/\n/).map(l=>l.trim()).filter(Boolean);
+  let added = 0;
+  lines.forEach(line=>{
+    const dm = line.match(/^(\d{4}-\d{2}-\d{2})\s+(.+)$/);
+    let date = todayISO(), rest = line;
+    if(dm){ date = dm[1]; rest = dm[2]; }
+    // amount = last number
+    const am = rest.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s*$/);
+    if(!am) return;
+    const merchant = am[1].trim();
+    const amount = parseFloat(am[2]);
+    if(!merchant||!amount) return;
+    state.transactions.push({id:'t'+Date.now()+Math.random().toString(36).slice(2,6),date,merchant,amount,categoryId:autoCategorize(merchant),payment:'card',notes:''});
+    added++;
+  });
+  saveState(); alert(`Imported ${added} transactions`); render();
+}
+
+/* ====================== CHARTS ====================== */
+let charts = {};
+function destroyCharts(){ Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}}); charts = {}; }
+
+function chartOpts(extra={}){
+  return {
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#1c1c2a',titleColor:'#f1f1f5',bodyColor:'#9a9aae',borderColor:'#23233a',borderWidth:1,padding:10,cornerRadius:8}},
+    ...extra
+  };
+}
+
+function drawDashboardCharts(){
+  destroyCharts();
+  const txs = rangeFilter(state.transactions, state.range);
+  const txsExp = nonTransfer(txs);
+  const totalSpent = sumAmt(txsExp);
+  const totalIncome = state.income * rangeIncomeMultiplier(state.range);
+  const spendPct = totalIncome>0?Math.min(100,(totalSpent/totalIncome)*100):0;
+
+  // Ring
+  const ringEl = document.getElementById('ringChart');
+  if(ringEl){
+    const color = spendPct<60?'#00d4aa':spendPct<85?'#ffb547':'#ff4d6d';
+    charts.ring = new Chart(ringEl,{type:'doughnut',data:{datasets:[{data:[spendPct,100-spendPct],backgroundColor:[color,'#23233a'],borderWidth:0,cutout:'78%'}]},options:chartOpts({plugins:{legend:{display:false},tooltip:{enabled:false}}})});
+  }
+
+  // Cat donut
+  const byCat = {};
+  txsExp.forEach(t=>{ byCat[t.categoryId]=(byCat[t.categoryId]||0)+Number(t.amount) });
+  const catEl = document.getElementById('catChart');
+  if(catEl){
+    const labels = Object.keys(byCat).map(k=>categoryById(k).name);
+    const colors = Object.keys(byCat).map(k=>categoryById(k).color);
+    const data = Object.values(byCat);
+    if(data.length){
+      charts.cat = new Chart(catEl,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors,borderColor:'#15151f',borderWidth:2,cutout:'62%'}]},options:chartOpts({plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: QAR ${c.parsed.toFixed(0)}`}}}})});
+    }
+  }
+
+  // Daily / monthly bar
+  const dailyEl = document.getElementById('dailyChart');
+  if(dailyEl){
+    let labels=[], data=[];
+    if(state.range==='thisYear'||state.range==='lastYear'){
+      const y = state.range==='thisYear'?new Date().getFullYear():new Date().getFullYear()-1;
+      const monthly = Array(12).fill(0);
+      state.transactions.filter(t=>new Date(t.date).getFullYear()===y && !categoryById(t.categoryId).isTransfer).forEach(t=>{monthly[new Date(t.date).getMonth()]+=Number(t.amount)});
+      labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      data = monthly;
+    } else {
+      // daily for current month
+      const now = new Date();
+      const days = new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+      const arr = Array(days).fill(0);
+      txsExp.forEach(t=>{const d=new Date(t.date);if(d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()) arr[d.getDate()-1]+=Number(t.amount)});
+      labels = arr.map((_,i)=>i+1);
+      data = arr;
+    }
+    charts.daily = new Chart(dailyEl,{type:'bar',data:{labels,datasets:[{data,backgroundColor:'#00d4aa',borderRadius:4,borderSkipped:false}]},options:chartOpts({scales:{x:{grid:{display:false},ticks:{color:'#5e5e75'}},y:{grid:{color:'#23233a'},ticks:{color:'#5e5e75',callback:v=>v>=1000?(v/1000)+'k':v}}}})});
+  }
+}
+
+function drawAnnualCharts(){
+  destroyCharts();
+  const y = new Date().getFullYear();
+  const monthlySpent = Array(12).fill(0);
+  state.transactions.filter(t=>new Date(t.date).getFullYear()===y && !categoryById(t.categoryId).isTransfer).forEach(t=>{monthlySpent[new Date(t.date).getMonth()]+=Number(t.amount)});
+  const labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const monthsElapsed = (new Date()).getMonth()+1;
+  const incomeArr = Array(12).fill(0).map((_,i)=>i<monthsElapsed?state.income:0);
+  const savedArr = monthlySpent.map((s,i)=>i<monthsElapsed?Math.max(0,state.income-s):0);
+
+  const el = document.getElementById('annualBars');
+  if(el){
+    charts.annual = new Chart(el,{type:'bar',data:{labels,datasets:[
+      {label:'Income',data:incomeArr,backgroundColor:'#7c5cff',borderRadius:4},
+      {label:'Spent',data:monthlySpent,backgroundColor:'#ff4d6d',borderRadius:4},
+      {label:'Saved',data:savedArr,backgroundColor:'#00d4aa',borderRadius:4}
+    ]},options:chartOpts({plugins:{legend:{display:true,labels:{color:'#9a9aae'}}},scales:{x:{grid:{display:false},ticks:{color:'#5e5e75'}},y:{grid:{color:'#23233a'},ticks:{color:'#5e5e75',callback:v=>v>=1000?(v/1000)+'k':v}}}})});
+  }
+}
+
+function drawInsightsCharts(){
+  destroyCharts();
+  // DOW
+  const dow = [0,0,0,0,0,0,0];
+  nonTransfer(state.transactions).forEach(t=>{const d=new Date(t.date).getDay();dow[d]+=Number(t.amount)});
+  const dowEl = document.getElementById('dowChart');
+  if(dowEl){
+    charts.dow = new Chart(dowEl,{type:'bar',data:{labels:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],datasets:[{data:dow,backgroundColor:['#7c5cff','#74c0fc','#74c0fc','#74c0fc','#74c0fc','#00d4aa','#00d4aa'],borderRadius:6}]},options:chartOpts({scales:{x:{grid:{display:false},ticks:{color:'#5e5e75'}},y:{grid:{color:'#23233a'},ticks:{color:'#5e5e75',callback:v=>v>=1000?(v/1000)+'k':v}}}})});
+  }
+
+  // 6-month trend top 3 cats
+  const trendEl = document.getElementById('trendChart');
+  if(trendEl){
+    const now = new Date();
+    const months = [];
+    for(let i=5;i>=0;i--){
+      const d = new Date(now.getFullYear(),now.getMonth()-i,1);
+      months.push({y:d.getFullYear(),m:d.getMonth(),label:d.toLocaleDateString('en-GB',{month:'short'})});
+    }
+    // top 3 cats overall
+    const totals = {};
+    nonTransfer(state.transactions).forEach(t=>{totals[t.categoryId]=(totals[t.categoryId]||0)+Number(t.amount)});
+    const top3 = Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+
+    const datasets = top3.map(cid=>{
+      const c = categoryById(cid);
+      const data = months.map(({y,m})=>{
+        return nonTransfer(state.transactions).filter(t=>{const d=new Date(t.date);return d.getFullYear()===y&&d.getMonth()===m&&t.categoryId===cid}).reduce((s,t)=>s+Number(t.amount),0);
+      });
+      return {label:c.name,data,borderColor:c.color,backgroundColor:c.color+'33',tension:0.3,fill:false,pointRadius:3};
+    });
+    if(top3.length){
+      charts.trend = new Chart(trendEl,{type:'line',data:{labels:months.map(x=>x.label),datasets},options:chartOpts({plugins:{legend:{display:true,labels:{color:'#9a9aae',boxWidth:10}}},scales:{x:{grid:{display:false},ticks:{color:'#5e5e75'}},y:{grid:{color:'#23233a'},ticks:{color:'#5e5e75',callback:v=>v>=1000?(v/1000)+'k':v}}}})});
+    } else {
+      trendEl.parentElement.innerHTML = '<div class="empty"><div class="title">Need a few months of data</div></div>';
+    }
+  }
+}
+
+/* ====================== INIT ====================== */
+loadState();
+ensureFixedMonthlyCategories();
+applyFixedMonthly();
+render();
+
+// Keyboard: Esc closes modal, Enter on amount focuses merchant
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ closeAdd(); closeTrip(); }
+});
+document.getElementById('txAmount').addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault(); document.getElementById('txMerchant').focus()} });
+document.getElementById('txMerchant').addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault(); document.getElementById('txCategory').focus()} });
+
+</script>
+</body>
+</html>
